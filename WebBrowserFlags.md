@@ -42,3 +42,6 @@ Flags are removed after all flags have been added, which means that a removed fl
 
 ### Name flags for behaviours, not browsers
 The names of flags should describe a browser behaviour, such as **MustSendCtrlClickForHtmlSelectMultiple**.  Some browsers accept a click in order to select/deselect single options within a `<select multiple>`, wheras others require a modifier key to be pressed to deal with single options.  Do not name flags after the browser, such as **IsInternetExplorer10**; this limits the usefulness of the flag.
+
+### Avoid duplicating capabilities
+Beware of creating flags which are already handled by browser **capabilities**.  The capabilities mechanism is OK for handling all of the information which it currently handles.  The purpose of flags is to be able to retain *arbitrary* data.  Many implementations of `IHasCapabilities` will not permit the addition of arbitrary/unsupported capabilities, which is why flags were created.
