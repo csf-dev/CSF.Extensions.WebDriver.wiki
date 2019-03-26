@@ -34,9 +34,11 @@ On the other hand, **Google Chrome** renders an input-type-date using a built-in
 
 As you may imagine, the WebDriver logic to interact with the same input element, across these two different browsers differs wildly. Moreso, it would be painful to use browser-detection and subsequent feature-lookup deep within WebDriver logic.
 
-Here, a series of browser flags would help:
+Here, a series of browser flags would help.
 
-* `CanChooseHtmlInputTypeDateUsingCalendar`
-* `TreatHtmlInputTypeDateAsText`
+* `RequiresPickingViaCalendarForHtmlInputTypeDate`
+* `RequiresTreatingLikeTextForHtmlInputTypeDate`
 
-Using these flags, writing behaviour-toggles within your WebDriver logic becomes simple and clear.
+[When the WebDriver is created], the browser is identified.  This browser identification may be cross-referenced with a registry of which browsers should have which flags.  Compatible versions of Google Chrome gain the `RequiresPickingViaCalendarForHtmlInputTypeDate` flag and all versions of Internet Explorer are assigned the `RequiresTreatingLikeTextForHtmlInputTypeDate` flag.  Subsequent feature-detection within WebDriver logic is simple and clear.
+
+[When the WebDriver is created]: WebDriverFactories
