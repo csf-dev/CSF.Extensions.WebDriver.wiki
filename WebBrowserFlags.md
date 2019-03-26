@@ -1,47 +1,42 @@
-# Web browser flags
-A difficulty faced by testers designing for cross-browser testing is that some web browsers quite simply behave differently to others.
+Web browsers are complex software applications. It is unsurprising that there are differences in functionality between them. WebDriver has a built-in mechanism which gets us some of the way toward recognising differences between browsers. That mechanism is '[Capabilities]' but sometimes that's insufficient.
 
-As an example, no version of Microsoft Internet Explorer has any form of 'native' support for the HTML 5 `<input type="date">` element.  To IE, this works exactly the same way as an `<input type="text">` element.  Other browsers though will produce a built-in calendar/date-chooser when this element is focussed, or might offer a masked date-entry field, respecting the platform's current culture.
+[Capabilities]: https://github.com/SeleniumHQ/selenium/wiki/DesiredCapabilities
 
-## What are browser flags?
-Differences like those in the example above can cause headaches when attempting to write UI test logic which interacts with pages; this is where **browser flags** may assist.  Flags are simply **string** identifiers which may be attached to instances of `IWebDriver` and queried via the interface `IHasFlags`:
+## Introducing browser flags
+Browser flags are a collection of *arbitrary* binary feature/functionality indicators for web browsers. Each flag is a string and for a given WebDriver *it is either present or not present*.
+
+At runtime, consuming code may query a WebDriver to determine whether a flag is, or is not present.
 
 ```csharp
-var flags = myWebDriver as IHasFlags;
-if(flags.HasFlag("UseInputTypeDateAsText"))
-{
-  // Logic to interact with the element as a text field
-}
-else if(flags.HasFlag("UseInputTypeDateAsCultureAwareDate"))
-{
-  // Logic to interact with the element as a culture-aware date string
-}
-// Further cases ...
+if(myWebDriver.HasFlag("MyFlag"))
+    // Code for browsers with 'MyFlag'
+else
+    // Code for browsers without 'MyFlag'
 ```
 
-Browser flags are somewhat similar to web driver **Capabilities**, except:
+Flags may be added to a WebDriver instance *arbitrarily* at runtime. The mechanism comes into its own when flags are assigned from a **flags configuration**, based upon the exact browser and version in-use.
 
-* They are completely arbitrary, any string is acceptable
-* Flags do not have associated values, they are all boolean (present or not present)
+## JSON browser flags configuration
+Consuming applications which use browser flags may create configuration mappings between browsers and the flags they should receive. These configuration files are [written in a JSON format], identifying browsers via the following properties.
 
-## How browser flags are configured
-Browser flags are essentially abstractions for combinations of browser name, version and (optionally) platform.  The information about which flags a given web driver may have is supplied [at the time the web driver is created].
+* Browser name
+* Version number
+* Platform
 
-Flags are stored within **definition files** which are JSON-formatted, and may contain a number of definitions each.  Each definition within a file must (at minimum) contain a browser name and one or more flags which do or do not apply to that browser.  They may (and usually do) also contain a min/max version and may also optionally be limited by platforms (for scenarios where a browser behaves differently on different operating systems).  See [the documentation comments] on the `FlagsDefinition` class for more information.
+[written in a JSON format]: BrowserFlagsConfiguration
 
-When a web driver is created from a factory, it is queried to determine its true browser name, version and platform, and then this information is matched against all of the available flags definitions.  All of the definitions which match the web driver are then queried for their flags to add (include) and flags to remove (exclude); this then creates a list of distinct flags to apply to the web driver.
+## Sample use case
+Here is a sample use-case for browser flags.
 
-[the documentation comments]: https://github.com/csf-dev/WebDriverExtras/blob/master/CSF.WebDriverExtras/Flags/FlagsDefinition.cs
-[at the time the web driver is created]: WebDriverFactories
+No version of **Microsoft Internet Explorer** provides 'native' support for the HTML 5 `<input type="date">` element.  In IE, an input-type-date behaves exactly like an `<input type="text">` element.
 
-## Flags best practice
-### Avoid using "Removal"
-Avoid writing flags definition files which rely heavily on *removing flags*, and certainly avoid open-ended version ranges which remove flags.
+On the other hand, **Google Chrome** renders an input-type-date using a built-in calendar component allowing users to interactively choose a date.
 
-Flags are removed after all flags have been added, which means that a removed flag will always override an added flag.  Removed flags are a mechanism to allow a hand-crafted definitions file to override a compiled set of definitions (perhaps embedded into an assembly as a resource).  This may be neccesary if a new browser version is released to which a flag no longer applies, but the compiled/curated flags definitions have not yet been updated.
+As you may imagine, the WebDriver logic to interact with the same input element, across these two different browsers differs wildly. Moreso, it would be painful to use browser-detection and subsequent feature-lookup deep within WebDriver logic.
 
-### Name flags for behaviours, not browsers
-The names of flags should describe a browser behaviour, such as **MustSendCtrlClickForHtmlSelectMultiple**.  Some browsers accept a click in order to select/deselect single options within a `<select multiple>`, wheras others require a modifier key to be pressed to deal with single options.  Do not name flags after the browser, such as **IsInternetExplorer10**; this limits the usefulness of the flag.
+Here, a series of browser flags would help:
 
-### Avoid duplicating capabilities
-Beware of creating flags which are already handled by browser **capabilities**.  The capabilities mechanism is OK for handling all of the information which it currently handles.  The purpose of flags is to be able to retain *arbitrary* data.  Many implementations of `IHasCapabilities` will not permit the addition of arbitrary/unsupported capabilities, which is why flags were created.
+* `CanChooseHtmlInputTypeDateUsingCalendar`
+* `TreatHtmlInputTypeDateAsText`
+
+Using these flags, writing behaviour-toggles within your WebDriver logic becomes simple and clear.
