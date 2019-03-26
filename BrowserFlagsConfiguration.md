@@ -49,7 +49,7 @@ RequiresXyzForAbc
 
 In this example `Xyz` is the specific treatment that the browser requires.  `Abc` indicates the feature which is being used.  Looking at [the example for IE and Chrome's differences with date input fields], you can see that the flags there have been named using this format.
 
-[the example for IE and Chrome's differences with date input fields]: WebBrowserFlags#Sample_use_case
+[the example for IE and Chrome's differences with date input fields]: WebBrowserFlags#sample-use-case
 
 Another useful naming convention is to indicate when a browser cannot do something which most other browsers can do.  In this case a simpler format along the following lines will help.
 
